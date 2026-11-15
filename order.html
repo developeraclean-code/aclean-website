@@ -190,6 +190,7 @@
         <div class="field">
           <label for="fTanggal">Tanggal Kunjungan <span class="req">*</span></label>
           <input type="text" id="fTanggal" placeholder="Pilih tanggal kunjungan" readonly required style="cursor:pointer;background:var(--white)"/>
+          <p style="font-size:12px;color:var(--gray-500);margin:6px 0 0">Hari Minggu libur dan tidak dapat dipilih untuk kunjungan.</p>
           <div class="date-avail-hint" id="dateAvailHint"></div>
         </div>
 
@@ -197,10 +198,10 @@
         <div class="field">
           <label>Waktu Preferensi <span class="req">*</span></label>
           <div class="time-grid">
-            <label class="time-opt active" onclick="pickTime(this,'Pagi (08:00 – 12:00)')">
+            <label class="time-opt active" onclick="pickTime(this,'Pagi (09:00 – 12:00)')">
               <input type="radio" name="waktu" value="Pagi" checked/>
               <span class="t-label">🌅 Pagi</span>
-              <span class="t-range">08:00 – 12:00</span>
+              <span class="t-range">09:00 – 12:00</span>
             </label>
             <label class="time-opt" onclick="pickTime(this,'Siang (12:00 – 15:00)')">
               <input type="radio" name="waktu" value="Siang"/>
@@ -534,7 +535,7 @@ async function loadServiceImages() {
 let cart         = [];   // [{cartId, svcId, svcName, price, qty}]
 let cartSeq      = 0;
 let gpsCoords    = null;
-let selectedTime = 'Pagi (08:00 – 12:00)';
+let selectedTime = 'Pagi (09:00 – 12:00)';
 let currentCat   = 'cuci';
 let variantTarget = null; // service being picked in modal
 let variantSelected = null; // chosen variant obj
@@ -545,8 +546,9 @@ document.addEventListener('DOMContentLoaded', () => {
   renderServices('cuci');
   loadServiceImages();  // async — update cache & re-render jika ada perubahan
 
-  // Default date = besok
+  // Default date = besok, lewati hari Minggu yang selalu libur.
   const d = new Date(); d.setDate(d.getDate()+1);
+  if (d.getDay() === 0) d.setDate(d.getDate()+1);
   const fmt = n => String(n).padStart(2,'0');
   const minDate = new Date();
   const dateInput = document.getElementById('fTanggal');
@@ -954,6 +956,10 @@ function validate() {
     ok = false;
   }
   if (!ok) showToast('❌ Lengkapi semua field wajib');
+  if (isSunday(getTanggalValue())) {
+    showToast('❌ Hari Minggu libur. Pilih tanggal Senin–Sabtu.');
+    return false;
+  }
   return ok;
 }
 
@@ -1041,6 +1047,10 @@ let unavailableDates = []; // array of 'YYYY-MM-DD' strings (full dates)
 let availabilityCache = {}; // {YYYY-MM: [{date, slots_taken, max_per_day}]}
 let datePicker = null;
 
+function isSunday(dateStr) {
+  return new Date(dateStr + 'T00:00:00').getDay() === 0;
+}
+
 async function fetchMonthAvailability(year, month) {
   const key = `${year}-${String(month).padStart(2,'0')}`;
   if (availabilityCache[key]) return availabilityCache[key];
@@ -1083,13 +1093,13 @@ function initDatePicker() {
     dateFormat: 'Y-m-d',
     altInput: true,
     altFormat: 'l, j F Y',
-    disableMobile: false,
+    disableMobile: true,
     onDayCreate(dObj, dStr, fp, dayElem) {
       const d = dayElem.dateObj;
       const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-      if (unavailableDates.includes(key)) {
+      if (d.getDay() === 0 || unavailableDates.includes(key)) {
         dayElem.classList.add('unavailable');
-        dayElem.title = 'Tanggal penuh';
+        dayElem.title = d.getDay() === 0 ? 'Hari Minggu libur' : 'Tanggal penuh';
       }
     },
     onMonthChange(selectedDates, dateStr, fp) {
@@ -1105,6 +1115,12 @@ function initDatePicker() {
     onChange(selectedDates, dateStr) {
       const hint = document.getElementById('dateAvailHint');
       if (!dateStr) { hint.className = 'date-avail-hint'; return; }
+      if (isSunday(dateStr)) {
+        hint.className = 'date-avail-hint full';
+        hint.textContent = '❌ Hari Minggu libur. Pilih tanggal Senin–Sabtu.';
+        datePicker.clear();
+        return;
+      }
       if (unavailableDates.includes(dateStr)) {
         // Shouldn't happen (day disabled), but guard anyway
         hint.className = 'date-avail-hint full';
@@ -1129,7 +1145,7 @@ function initDatePicker() {
     disable: [
       function(date) {
         const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-        return unavailableDates.includes(key);
+        return date.getDay() === 0 || unavailableDates.includes(key);
       }
     ]
   });

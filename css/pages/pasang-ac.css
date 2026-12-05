@@ -286,3 +286,7 @@ section{padding:48px 16px}
 img{max-width:100%;height:auto}
 img[loading="lazy"]{content-visibility:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.anim{opacity:1!important;transform:none!important}}
+
+/* Area links on installation page */
+.area-grid a.ac2{color:var(--dark);text-decoration:none}
+.area-grid a.ac2:hover,.area-grid a.ac2:focus-visible{border-color:var(--primary);text-decoration:none}

@@ -343,3 +343,13 @@ section{padding:60px 16px}
 img{max-width:100%;height:auto}
 img[loading="lazy"]{content-visibility:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.anim{opacity:1!important;transform:none!important}}
+
+/* Wilayah layanan B2B */
+.coverage-sec{background:var(--gray-100)}
+.coverage-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px}
+.coverage-grid a{display:block;padding:16px 18px;border:1px solid var(--gray-200);border-radius:12px;background:var(--white);color:var(--primary);font-weight:700;text-decoration:none}
+.coverage-grid a:hover,.coverage-grid a:focus-visible{border-color:var(--primary);text-decoration:underline}
+.coverage-note{margin-top:22px;color:var(--dark-600)}
+.coverage-note a{color:var(--primary);font-weight:700}
+@media(max-width:800px){.coverage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.coverage-grid{grid-template-columns:1fr}}
